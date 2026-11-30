@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>منيو المطعم</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#faf6f0;--card:#fff;--ink:#2b2118;--muted:#7a6a5c;--accent:#c0392b;--accent2:#e8a23a;--line:#eadfce}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Tajawal',Tahoma,sans-serif;background:var(--bg);color:var(--ink)}
+.sar{display:inline-block;height:.95em;width:auto;vertical-align:-.12em;fill:currentColor;margin-inline-start:.25em}
+
+/* ===== الهيدر ===== */
+header{position:relative;color:#fff;text-align:center;padding:64px 16px 56px;background-size:cover;background-position:center;overflow:hidden}
+header::before{content:"";position:absolute;inset:0;background:#000;opacity:var(--ov,0);pointer-events:none}
+header::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:26px;background:var(--bg);border-radius:26px 26px 0 0}
+header .inner{position:relative;z-index:1;max-width:760px;margin:0 auto}
+header .logo{width:96px;height:96px;border-radius:50%;object-fit:cover;border:4px solid rgba(255,255,255,.9);box-shadow:0 6px 20px rgba(0,0,0,.25);margin-bottom:14px;background:#fff}
+header h1{margin:0;font-size:clamp(2rem,6vw,3.2rem);font-weight:900;text-shadow:0 2px 12px rgba(0,0,0,.3);letter-spacing:.5px}
+header p{margin:10px auto 0;font-size:1.1rem;opacity:.95;text-shadow:0 1px 8px rgba(0,0,0,.3)}
+header .orn{width:70px;height:4px;border-radius:4px;background:var(--accent2);margin:16px auto 0}
+
+.bar{position:sticky;top:0;z-index:10;background:rgba(250,246,240,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:10px 12px;display:flex;gap:8px;overflow-x:auto;align-items:center}
+.bar a{white-space:nowrap;padding:8px 16px;border-radius:999px;background:#fff;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:500;font-size:.95rem}
+.bar a:hover{background:var(--accent);color:#fff;border-color:var(--accent)}
+.bar .spacer{flex:1}
+main{max-width:1100px;margin:0 auto;padding:20px 14px 80px}
+.group{margin-bottom:38px;scroll-margin-top:70px}
+.group-head{display:flex;align-items:center;gap:10px;border-bottom:3px solid var(--accent2);padding-bottom:8px;margin-bottom:16px;flex-wrap:wrap}
+.group-head h2{margin:0;font-size:1.5rem;flex:1}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+.item{background:var(--card);border-radius:14px;overflow:hidden;box-shadow:0 2px 10px rgba(80,50,20,.08);display:flex;flex-direction:column;transition:transform .15s}
+.item:hover{transform:translateY(-3px)}
+.item .pic{cursor:zoom-in}
+.item img.thumb{width:100%;aspect-ratio:4/3;object-fit:cover;background:#eee;display:block}
+.noimg{width:100%;aspect-ratio:4/3;background:#f0e6d8;display:flex;align-items:center;justify-content:center;font-size:3rem}
+.item .body{padding:12px 14px 14px;flex:1;display:flex;flex-direction:column}
+.item h3{margin:0 0 4px;font-size:1.1rem}
+.item p{margin:0 0 10px;color:var(--muted);font-size:.92rem;line-height:1.6;flex:1}
+.price{font-weight:800;color:var(--accent);font-size:1.1rem}
+.owner-only{display:none}
+body.owner .owner-only{display:inline-flex}
+body.owner div.owner-only{display:flex}
+.btn{border:0;border-radius:10px;padding:8px 14px;font-family:inherit;font-size:.9rem;cursor:pointer;background:var(--accent);color:#fff;font-weight:700}
+.btn:disabled{opacity:.6;cursor:wait}
+.btn.alt{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.btn.sm{padding:5px 10px;font-size:.8rem}
+.btn.danger{background:#fff;color:var(--accent);border:1px solid var(--accent)}
+.actions{display:flex;gap:6px;margin-top:8px}
+.empty{color:var(--muted);padding:20px;text-align:center;background:#fff;border-radius:12px;border:1px dashed var(--line)}
+
+/* ===== النوافذ ===== */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:50;padding:14px}
+.overlay.show{display:flex}
+.modal{background:#fff;border-radius:16px;padding:20px;width:100%;max-width:460px;max-height:92vh;overflow:auto}
+.modal h3{margin:0 0 14px}
+.modal h4{margin:18px 0 4px;color:var(--accent)}
+.modal label{display:block;margin:10px 0 4px;font-weight:700;font-size:.9rem}
+.modal input:not([type=radio]):not([type=color]):not([type=range]),.modal textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;font-family:inherit;font-size:1rem}
+.modal textarea{min-height:80px;resize:vertical}
+.modal .row{display:flex;gap:8px;margin-top:16px}
+.modal .inline{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.modal .inline label{display:flex;gap:6px;align-items:center;margin:0;font-weight:500}
+.modal input[type=color]{width:56px;height:38px;border:1px solid var(--line);border-radius:8px;padding:2px;background:#fff}
+.modal input[type=range]{width:100%}
+.hint{font-size:.8rem;color:var(--muted);margin-top:4px}
+.preview{margin-top:8px;max-height:150px;border-radius:10px;display:none;width:100%;object-fit:cover}
+.err{color:var(--accent);font-size:.9rem;margin-top:8px;min-height:1em}
+.priceinput{position:relative}
+.priceinput .sar{position:absolute;left:12px;top:50%;transform:translateY(-50%);height:1.1em;color:var(--muted)}
+.toolbar-owner{display:none;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:20px}
+body.owner .toolbar-owner{display:flex}
+.lock{background:none;border:0;cursor:pointer;font-size:1.3rem;padding:4px 8px}
+
+/* ===== تكبير الصورة مع الوصف ===== */
+#lightbox{padding:18px}
+.lb{background:#fff;border-radius:20px;overflow:hidden;max-width:min(94vw,720px);width:100%;max-height:94vh;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.45);position:relative;animation:pop .2s ease}
+@keyframes pop{from{transform:scale(.94);opacity:0}to{transform:none;opacity:1}}
+.lb img{width:100%;max-height:62vh;object-fit:cover;display:block;background:#111}
+.lb .info{padding:18px 22px 22px;overflow:auto}
+.lb .top{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+.lb h3{margin:0;font-size:1.5rem;font-weight:800}
+.lb .pricetag{background:var(--accent);color:#fff;font-weight:800;font-size:1.15rem;padding:6px 16px;border-radius:999px;white-space:nowrap}
+.lb .line{height:3px;width:56px;background:var(--accent2);border-radius:3px;margin:12px 0}
+.lb p{margin:0;color:var(--muted);line-height:1.9;font-size:1.02rem}
+.lb .x{position:absolute;top:12px;inset-inline-start:12px;width:38px;height:38px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:1.3rem;cursor:pointer;line-height:1}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#2b2118;color:#fff;padding:10px 20px;border-radius:999px;z-index:99;display:none;font-size:.95rem}
+</style>
+</head>
+<body>
+
+<!-- رمز الريال السعودي -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="sar" viewBox="0 0 387 432">
+    <path d="M240.555 382.706C233.658 398 229.098 414.597 227.352 432.003L373.316 400.974C380.214 385.684 384.769 369.083 386.52 351.678L240.555 382.706Z"/>
+    <path d="M373.316 308.014C380.213 292.723 384.772 276.123 386.519 258.717L272.817 282.9V236.412L373.312 215.056C380.21 199.765 384.769 183.165 386.516 165.759L272.814 189.921V22.7383C255.391 32.5206 239.918 45.5419 227.341 60.9013V199.59L181.868 209.256V0C164.445 9.77887 148.972 22.8036 136.394 38.1631V218.917L34.6481 240.538C27.7506 255.829 23.1878 272.43 21.4376 289.835L136.394 265.405V323.948L13.1957 350.128C6.29825 365.418 1.73891 382.019 -0.0078125 399.424L128.947 372.02C139.444 369.837 148.467 363.63 154.333 355.089L177.982 320.028V320.021C180.437 316.393 181.868 312.02 181.868 307.309V255.74L227.341 246.074V339.049L373.312 308.007L373.316 308.014Z"/>
+  </symbol>
+</svg>
+
+<header id="hdr">
+  <div class="inner">
+    <img class="logo" id="hLogo" alt="" style="display:none">
+    <h1 id="restName"></h1>
+    <p id="restTag"></p>
+    <div class="orn"></div>
+  </div>
+</header>
+
+<nav class="bar" id="nav"></nav>
+
+<main>
+  <div class="toolbar-owner">
+    <button class="btn" onclick="openGroup()">➕ إضافة مجموعة</button>
+    <button class="btn alt" onclick="openInfo()">🎨 الهيدر وإعدادات المطعم</button>
+  </div>
+  <div id="groups"></div>
+</main>
+
+<!-- تسجيل الدخول / الإعداد الأول -->
+<div class="overlay" id="mAuth"><div class="modal">
+  <h3 id="aTitle">دخول صاحب المطعم</h3>
+  <div id="aCodeWrap" style="display:none">
+    <label>رمز الإعداد (يظهر في نافذة تشغيل السيرفر)</label>
+    <input id="aCode" autocomplete="off">
+  </div>
+  <label id="aPwLabel">كلمة المرور</label>
+  <input id="aPw" type="password" autocomplete="current-password">
+  <div class="err" id="aErr"></div>
+  <div class="row"><button class="btn" id="aGo" onclick="doAuth()">دخول</button><button class="btn alt" onclick="closeM('mAuth')">إلغاء</button></div>
+</div></div>
+
+<!-- المجموعة -->
+<div class="overlay" id="mGroup"><div class="modal">
+  <h3 id="mGroupTitle">مجموعة جديدة</h3>
+  <label>اسم المجموعة</label>
+  <input id="gName" placeholder="مثال: المشويات">
+  <div class="row"><button class="btn" onclick="saveGroup()">حفظ</button><button class="btn alt" onclick="closeM('mGroup')">إلغاء</button></div>
+</div></div>
+
+<!-- الوجبة -->
+<div class="overlay" id="mItem"><div class="modal">
+  <h3 id="mItemTitle">وجبة جديدة</h3>
+  <label>اسم الوجبة</label><input id="iName">
+  <label>الوصف</label><textarea id="iDesc" placeholder="مكونات الوجبة أو وصف مختصر"></textarea>
+  <label>السعر</label>
+  <div class="priceinput"><input id="iPrice" inputmode="decimal" placeholder="25"><svg class="sar"><use href="#sar"/></svg></div>
+  <label>الصورة</label>
+  <input type="file" id="iFile" accept="image/*">
+  <img class="preview" id="iPrev">
+  <div class="err" id="iErr"></div>
+  <div class="row"><button class="btn" id="iSave" onclick="saveItem()">حفظ</button><button class="btn alt" onclick="closeM('mItem')">إلغاء</button></div>
+</div></div>
+
+<!-- الهيدر والإعدادات -->
+<div class="overlay" id="mInfo"><div class="modal">
+  <h3>إعدادات المطعم</h3>
+  <label>اسم المطعم</label><input id="rName">
+  <label>عبارة ترحيبية</label><input id="rTag">
+
+  <h4>تصميم الهيدر</h4>
+  <div class="inline">
+    <label><input type="radio" name="hmode" value="gradient"> لون متدرج</label>
+    <label><input type="radio" name="hmode" value="image"> صورة خلفية</label>
+  </div>
+  <div id="hGrad">
+    <label>اللونان</label>
+    <div class="inline"><input type="color" id="hc1"><input type="color" id="hc2"></div>
+  </div>
+  <div id="hImg" style="display:none">
+    <label>صورة الخلفية</label>
+    <input type="file" id="hFile" accept="image/*">
+    <img class="preview" id="hPrev">
+    <button class="btn sm danger" type="button" id="hRm" style="display:none;margin-top:6px" onclick="setHImg('')">إزالة الصورة</button>
+    <label>تعتيم الصورة لتوضيح الكتابة: <span id="ovVal">45</span>%</label>
+    <input type="range" id="hOv" min="0" max="85" oninput="ovVal.textContent=this.value">
+  </div>
+  <label>شعار المطعم (اختياري)</label>
+  <input type="file" id="lFile" accept="image/*">
+  <img class="preview" id="lPrev" style="width:90px;height:90px;border-radius:50%">
+  <button class="btn sm danger" type="button" id="lRm" style="display:none;margin-top:6px" onclick="setLogo('')">إزالة الشعار</button>
+
+  <h4>تغيير كلمة المرور</h4>
+  <label>الحالية</label><input id="pwCur" type="password" autocomplete="current-password">
+  <label>الجديدة (6 أحرف على الأقل)</label><input id="pwNew" type="password" autocomplete="new-password">
+  <button class="btn sm alt" type="button" style="margin-top:8px" onclick="changePw()">تغيير كلمة المرور</button>
+
+  <div class="err" id="rErr"></div>
+  <div class="row"><button class="btn" id="rSave" onclick="saveInfo()">حفظ</button><button class="btn alt" onclick="closeM('mInfo')">إغلاق</button></div>
+</div></div>
+
+<!-- تكبير الصورة -->
+<div class="overlay" id="lightbox" onclick="if(event.target===this)closeM('lightbox')">
+  <div class="lb">
+    <button class="x" onclick="closeM('lightbox')" aria-label="إغلاق">✕</button>
+    <img id="lbImg" alt="">
+    <div class="info">
+      <div class="top"><h3 id="lbName"></h3><div class="pricetag" id="lbPrice"></div></div>
+      <div class="line"></div>
+      <p id="lbDesc"></p>
+    </div>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SAR='<svg class="sar"><use href="#sar"/></svg>';
+const priceHTML=p=>p?`${esc(p)}${SAR}`:'';
+const uid=()=>'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+let data=null, owner=false, needSetup=false;
+let editGroup=null, editItem=null, curGroup=null, curImg='', tmpHeader=null;
+
+function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',2200)}
+async function api(url,method='GET',body){
+  const r=await fetch(url,{method,headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined});
+  const j=await r.json().catch(()=>({}));
+  if(r.status===401&&owner){owner=false;document.body.classList.remove('owner');render();throw new Error('انتهت الجلسة، سجّل الدخول من جديد')}
+  if(!r.ok)throw new Error(j.error||'حدث خطأ');
+  return j;
+}
+async function load(){
+  const j=await api('/api/menu');
+  data=j.menu;owner=j.authed;needSetup=j.setup;
+  document.body.classList.toggle('owner',owner);render();
+}
+async function persist(){const j=await api('/api/menu','PUT',data);data=j.menu;render()}
+
+/* ===== العرض ===== */
+function renderHeader(){
+  const h=data.header,el=$('hdr');
+  if(h.mode==='image'&&h.image){el.style.background=`url(${h.image}) center/cover`;el.style.setProperty('--ov',h.overlay/100)}
+  else{el.style.background=`linear-gradient(135deg,${h.c1},${h.c2})`;el.style.setProperty('--ov',0)}
+  $('hLogo').style.display=h.logo?'inline-block':'none';if(h.logo)$('hLogo').src=h.logo;
+  $('restName').textContent=data.name;$('restTag').textContent=data.tag;
+  document.title=data.name||'منيو';
+}
+function render(){
+  renderHeader();
+  $('nav').innerHTML=data.groups.map(g=>`<a href="#${g.id}">${esc(g.name)}</a>`).join('')+
+    `<span class="spacer"></span><button class="lock" title="${owner?'تسجيل خروج':'دخول صاحب المطعم'}" onclick="lockClick()">${owner?'🔓':'🔒'}</button>`;
+  $('groups').innerHTML=data.groups.length?data.groups.map(g=>`
+    <section class="group" id="${g.id}">
+      <div class="group-head">
+        <h2>${esc(g.name)}</h2>
+        <span class="owner-only" style="gap:6px">
+          <button class="btn sm" onclick="openItem('${g.id}')">➕ وجبة</button>
+          <button class="btn sm alt" onclick="openGroup('${g.id}')">تعديل</button>
+          <button class="btn sm danger" onclick="delGroup('${g.id}')">حذف</button>
+        </span>
+      </div>
+      ${g.items.length?`<div class="grid">${g.items.map(it=>`
+        <article class="item">
+          <div class="pic" onclick="zoom('${g.id}','${it.id}')">${it.img?`<img class="thumb" loading="lazy" src="${it.img}" alt="${esc(it.name)}">`:`<div class="noimg">🍴</div>`}</div>
+          <div class="body">
+            <h3>${esc(it.name)}</h3>
+            <p>${esc(it.desc)}</p>
+            <div class="price">${priceHTML(it.price)}</div>
+            <div class="actions owner-only">
+              <button class="btn sm alt" onclick="openItem('${g.id}','${it.id}')">تعديل</button>
+              <button class="btn sm danger" onclick="delItem('${g.id}','${it.id}')">حذف</button>
+            </div>
+          </div>
+        </article>`).join('')}</div>`:`<div class="empty">لا توجد وجبات في هذه المجموعة بعد</div>`}
+    </section>`).join(''):`<div class="empty">لا توجد مجموعات بعد.</div>`;
+}
+function closeM(id){$(id).classList.remove('show')}
+function openM(id){$(id).classList.add('show')}
+function zoom(gid,iid){
+  const it=data.groups.find(g=>g.id===gid).items.find(i=>i.id===iid);
+  const img=$('lbImg');
+  if(it.img){img.src=it.img;img.alt=it.name;img.style.display='block'}else img.style.display='none';
+  $('lbName').textContent=it.name;$('lbPrice').innerHTML=priceHTML(it.price);$('lbPrice').style.display=it.price?'':'none';
+  $('lbDesc').textContent=it.desc||'';$('lbDesc').style.display=it.desc?'':'none';
+  openM('lightbox');
+}
+
+/* ===== الدخول ===== */
+function lockClick(){
+  if(owner){api('/api/logout','POST',{}).then(()=>{owner=false;document.body.classList.remove('owner');render();toast('تم تسجيل الخروج')});return}
+  $('aErr').textContent='';$('aPw').value='';$('aCode').value='';
+  $('aCodeWrap').style.display=needSetup?'block':'none';
+  $('aTitle').textContent=needSetup?'إعداد حساب صاحب المطعم':'دخول صاحب المطعم';
+  $('aPwLabel').textContent=needSetup?'اختر كلمة مرور (6 أحرف على الأقل)':'كلمة المرور';
+  $('aGo').textContent=needSetup?'إنشاء الحساب':'دخول';
+  openM('mAuth');($(needSetup?'aCode':'aPw')).focus();
+}
+async function doAuth(){
+  $('aErr').textContent='';
+  try{
+    if(needSetup)await api('/api/setup','POST',{code:$('aCode').value,password:$('aPw').value});
+    else await api('/api/login','POST',{password:$('aPw').value});
+    closeM('mAuth');await load();toast('تم تسجيل الدخول');
+  }catch(e){$('aErr').textContent=e.message}
+}
+$('aPw').addEventListener('keydown',e=>{if(e.key==='Enter')doAuth()});
+
+/* ===== رفع الصور ===== */
+function shrink(file,max,q=.82){
+  return new Promise((ok,no)=>{
+    const r=new FileReader();
+    r.onerror=()=>no(new Error('تعذر قراءة الملف'));
+    r.onload=()=>{const img=new Image();img.onerror=()=>no(new Error('الملف ليس صورة صالحة'));
+      img.onload=()=>{const s=Math.min(1,max/Math.max(img.width,img.height));
+        const c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);
+        const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);
+        ok(c.toDataURL('image/jpeg',q))};
+      img.src=r.result};
+    r.readAsDataURL(file);
+  });
+}
+async function upload(file,max){
+  const dataUrl=await shrink(file,max);
+  return (await api('/api/upload','POST',{dataUrl})).url;
+}
+
+/* ===== المجموعات ===== */
+function openGroup(id){
+  editGroup=id||null;
+  $('mGroupTitle').textContent=id?'تعديل المجموعة':'مجموعة جديدة';
+  $('gName').value=id?data.groups.find(g=>g.id===id).name:'';
+  openM('mGroup');$('gName').focus();
+}
+async function saveGroup(){
+  const n=$('gName').value.trim();if(!n)return toast('اكتب اسم المجموعة');
+  if(editGroup)data.groups.find(g=>g.id===editGroup).name=n;else data.groups.push({id:uid(),name:n,items:[]});
+  try{await persist();closeM('mGroup')}catch(e){toast(e.message)}
+}
+async function delGroup(id){
+  const g=data.groups.find(g=>g.id===id);
+  if(!confirm(`حذف المجموعة "${g.name}" وكل وجباتها؟`))return;
+  data.groups=data.groups.filter(x=>x.id!==id);
+  try{await persist()}catch(e){toast(e.message);load()}
+}
+
+/* ===== الوجبات ===== */
+function openItem(gid,iid){
+  curGroup=gid;editItem=iid||null;
+  const it=iid?data.groups.find(g=>g.id===gid).items.find(i=>i.id===iid):null;
+  $('mItemTitle').textContent=it?'تعديل الوجبة':'وجبة جديدة';
+  $('iName').value=it?.name||'';$('iDesc').value=it?.desc||'';$('iPrice').value=it?.price||'';
+  $('iFile').value='';$('iErr').textContent='';curImg=it?.img||'';
+  $('iPrev').style.display=curImg?'block':'none';$('iPrev').src=curImg;
+  openM('mItem');
+}
+$('iFile').addEventListener('change',async e=>{
+  const f=e.target.files[0];if(!f)return;
+  $('iSave').disabled=true;$('iErr').textContent='جارٍ رفع الصورة…';
+  try{curImg=await upload(f,900);$('iPrev').src=curImg;$('iPrev').style.display='block';$('iErr').textContent=''}
+  catch(err){$('iErr').textContent=err.message}
+  $('iSave').disabled=false;
+});
+async function saveItem(){
+  const n=$('iName').value.trim();if(!n)return($('iErr').textContent='اكتب اسم الوجبة');
+  const g=data.groups.find(g=>g.id===curGroup);
+  const obj={name:n,desc:$('iDesc').value.trim(),price:$('iPrice').value.trim(),img:curImg};
+  if(editItem)Object.assign(g.items.find(i=>i.id===editItem),obj);else g.items.push({id:uid(),...obj});
+  try{await persist();closeM('mItem')}catch(e){$('iErr').textContent=e.message}
+}
+async function delItem(gid,iid){
+  if(!confirm('حذف هذه الوجبة؟'))return;
+  const g=data.groups.find(g=>g.id===gid);g.items=g.items.filter(i=>i.id!==iid);
+  try{await persist()}catch(e){toast(e.message);load()}
+}
+
+/* ===== إعدادات الهيدر ===== */
+function setHImg(u){tmpHeader.image=u;$('hPrev').src=u;$('hPrev').style.display=u?'block':'none';$('hRm').style.display=u?'inline-block':'none'}
+function setLogo(u){tmpHeader.logo=u;$('lPrev').src=u;$('lPrev').style.display=u?'block':'none';$('lRm').style.display=u?'inline-block':'none'}
+function syncMode(){const m=document.querySelector('[name=hmode]:checked').value;$('hGrad').style.display=m==='gradient'?'block':'none';$('hImg').style.display=m==='image'?'block':'none'}
+document.querySelectorAll('[name=hmode]').forEach(r=>r.addEventListener('change',syncMode));
+function openInfo(){
+  tmpHeader={...data.header};
+  $('rName').value=data.name;$('rTag').value=data.tag;
+  document.querySelector(`[name=hmode][value=${tmpHeader.mode}]`).checked=true;
+  $('hc1').value=tmpHeader.c1;$('hc2').value=tmpHeader.c2;
+  $('hOv').value=tmpHeader.overlay;$('ovVal').textContent=tmpHeader.overlay;
+  setHImg(tmpHeader.image);setLogo(tmpHeader.logo);
+  $('hFile').value='';$('lFile').value='';$('pwCur').value='';$('pwNew').value='';$('rErr').textContent='';
+  syncMode();openM('mInfo');
+}
+async function pick(inputId,max,setter){
+  const f=$(inputId).files[0];if(!f)return;
+  $('rSave').disabled=true;$('rErr').textContent='جارٍ رفع الصورة…';
+  try{setter(await upload(f,max));$('rErr').textContent=''}catch(e){$('rErr').textContent=e.message}
+  $('rSave').disabled=false;
+}
+$('hFile').addEventListener('change',()=>pick('hFile',1600,setHImg));
+$('lFile').addEventListener('change',()=>pick('lFile',400,setLogo));
+async function saveInfo(){
+  data.name=$('rName').value.trim()||data.name;data.tag=$('rTag').value.trim();
+  data.header={...tmpHeader,mode:document.querySelector('[name=hmode]:checked').value,c1:$('hc1').value,c2:$('hc2').value,overlay:+$('hOv').value};
+  if(data.header.mode==='image'&&!data.header.image)data.header.mode='gradient';
+  try{await persist();closeM('mInfo');toast('تم الحفظ')}catch(e){$('rErr').textContent=e.message}
+}
+async function changePw(){
+  try{await api('/api/password','POST',{current:$('pwCur').value,next:$('pwNew').value});
+    $('pwCur').value='';$('pwNew').value='';$('rErr').textContent='';toast('تم تغيير كلمة المرور')}
+  catch(e){$('rErr').textContent=e.message}
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.overlay').forEach(o=>o.classList.remove('show'))});
+
+load().catch(()=>{document.body.innerHTML='<p style="padding:40px;text-align:center;font-family:Tahoma">تعذر الاتصال بالسيرفر. شغّل السيرفر ثم افتح الصفحة عبر العنوان المعروض فيه (وليس بفتح الملف مباشرة).</p>'});
+</script>
+</body>
+</html>
